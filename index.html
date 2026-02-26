@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BSLL Field Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1B4D2E;
+    --green-light: #2D6A4F;
+    --clay: #C1440E;
+    --clay-light: #E05C28;
+    --cream: #F7F0E6;
+    --white: #FFFFFF;
+    --dark: #1A1A18;
+    --mid: #555550;
+    --border: #D8CEC0;
+    --good: #2D6A4F;
+    --fair: #C49A0A;
+    --poor: #C1440E;
+    --step-radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--green);
+    color: var(--white);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .app-header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1.5px;
+    line-height: 1;
+  }
+  .app-header .subtitle {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .progress-bar-wrap {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #A8E6C0;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 11px;
+    opacity: 0.65;
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  /* SCREENS */
+  .screen { display: none; padding: 24px 20px 100px; }
+  .screen.active { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: var(--step-radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--mid);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  /* TYPOGRAPHY */
+  .screen-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--green);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+  .screen-sub {
+    font-size: 14px;
+    color: var(--mid);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* STEP BADGE */
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green);
+    color: var(--white);
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 0.3px;
+  }
+  .step-badge .icon {
+    width: 22px; height: 22px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+
+  /* INPUTS */
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: var(--dark);
+  }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green-light);
+    background: var(--white);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  /* CONDITION RATING */
+  .rating-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .rating-btn {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--cream);
+    user-select: none;
+  }
+  .rating-btn .r-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .rating-btn .r-label { font-size: 12px; font-weight: 600; }
+  .rating-btn[data-val="Good"].selected { background: #E8F5EE; border-color: var(--good); color: var(--good); }
+  .rating-btn[data-val="Fair"].selected { background: #FEF9E7; border-color: var(--fair); color: var(--fair); }
+  .rating-btn[data-val="Poor"].selected { background: #FDECE8; border-color: var(--poor); color: var(--poor); }
+  .rating-btn.selected { background: #E8F5EE; border-color: var(--green); color: var(--green); }
+  .rating-btn:active { transform: scale(0.97); }
+
+  /* PHOTO UPLOAD */
+  .photo-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--cream);
+    position: relative;
+  }
+  .photo-upload-zone:hover, .photo-upload-zone.has-photos {
+    border-color: var(--green-light);
+    background: #EFF8F2;
+  }
+  .photo-upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .photo-upload-zone .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .photo-upload-zone .upload-text { font-size: 14px; color: var(--mid); font-weight: 500; }
+  .photo-upload-zone .upload-sub { font-size: 12px; color: var(--mid); opacity: 0.7; margin-top: 4px; }
+  /* PHOTO STEP */
+  .photo-step {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .photo-step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .photo-step-num {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .photo-step-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 2px;
+  }
+  .photo-step-dir {
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+
+  .photo-count-badge {
+    display: none;
+    margin-top: 10px;
+    background: var(--green);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .photo-preview-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    justify-content: center;
+  }
+  .photo-thumb {
+    width: 64px; height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid var(--green-light);
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-top: 8px;
+  }
+  .btn-primary:active { background: var(--green-light); transform: scale(0.99); }
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--green);
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .btn-clay {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--clay);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-top: 8px;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-clay:active { background: var(--clay-light); transform: scale(0.99); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* SUMMARY */
+  .summary-field-block {
+    margin-bottom: 20px;
+  }
+  .summary-area-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-val { font-weight: 600; }
+  .badge-good { color: var(--good); }
+  .badge-fair { color: var(--fair); }
+  .badge-poor { color: var(--poor); }
+
+  .info-box {
+    background: #E8F5EE;
+    border: 1.5px solid #A8D5BA;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+  .info-box strong { display: block; font-size: 14px; margin-bottom: 4px; }
+
+  .area-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+    color: var(--mid);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .area-divider::before, .area-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FIELD SELECTOR CHIPS */
+  .field-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .field-chip {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--cream);
+    user-select: none;
+    text-align: left;
+  }
+  .field-chip.selected {
+    border-color: var(--green);
+    background: #E8F5EE;
+  }
+  .field-chip.selected .field-chip-name { color: var(--green); }
+  .field-chip:active { transform: scale(0.98); }
+  .field-chip-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .field-chip-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-type-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .field-map-link {
+    font-size: 11px;
+    color: var(--mid);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: white;
+    transition: background 0.15s;
+  }
+  .field-map-link:hover { background: var(--border); }
+
+  /* STICKY NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px 20px 24px;
+    background: rgba(247,240,230,0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    z-index: 50;
+  }
+
+  .welcome-logo {
+    background: var(--green);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    color: white;
+    margin-bottom: 24px;
+  }
+  .welcome-logo .diamond {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  .welcome-logo h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+  }
+  .welcome-logo p {
+    font-size: 13px;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<div class="app-header">
+  <h1>⚾ BSLL Field Survey</h1>
+  <div class="subtitle">Bend South Little League</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Start your survey</div>
+</div>
+
+<!-- ===================== SCREEN 0: WELCOME ===================== -->
+<div class="screen active" id="screen-0">
+  <div class="welcome-logo">
+    <div class="diamond">🏟️</div>
+    <h2>Field Condition Survey</h2>
+    <p>2026 Season • BSLL Volunteer Tool</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Your Info</div>
+    <label class="field-label">Your Name</label>
+    <input type="text" id="vol-name" placeholder="First & Last Name" autocomplete="name">
+    <br><br>
+    <label class="field-label">Survey Date</label>
+    <input type="date" id="survey-date">
+  </div>
+
+  <div class="card">
+    <div class="card-label">Select Field</div>
+    <p style="font-size:13px;color:var(--mid);margin-bottom:12px;">Tap the field you're surveying today.</p>
+    <div class="field-list" id="field-list">
+      <!-- generated by JS -->
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-primary" onclick="startSurvey()">BEGIN SURVEY →</button>
+  </div>
+</div>
+
+<!-- ===================== SCREEN 1: INFIELD ===================== -->
+<div class="screen" id="screen-1">
+  <div class="step-badge">
+    <span class="icon">1</span> INFIELD / DIRT / BASES
+  </div>
+  <div class="screen-title">Infield Condition</div>
+  <div class="screen-sub">Walk the infield and take a photo from each position below. This keeps reports consistent across all fields.</div>
+
+  <div class="card">
+    <label class="field-label">Base Path Surface</label>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:10px;">What are the base paths made of on this field?</p>
+    <div class="rating-group" id="basepath-rating" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="rating-btn" data-val="All Dirt" onclick="setBasePath('All Dirt',this)" style="font-size:11px;">
+        <span class="r-icon">🟤</span><span class="r-label">All Dirt</span>
+      </div>
+      <div class="rating-btn" data-val="All Grass" onclick="setBasePath('All Grass',this)" style="font-size:11px;">
+        <span class="r-icon">🟩</span><span class="r-label">All Grass</span>
+      </div>
+      <div class="rating-btn" data-val="Mixed" onclick="setBasePath('Mixed',this)" style="font-size:11px;">
+        <span class="r-icon">🔀</span><span class="r-label">Mixed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">Overall Infield Condition</label>
+    <div class="rating-group" id="infield-rating">
+      <div class="rating-btn" data-val="Good" onclick="setRating('infield','Good',this)">
+        <span class="r-icon">🟢</span><span class="r-label">Good</span>
+      </div>
+      <div class="rating-btn" data-val="Fair" onclick="setRating('infield','Fair',this)">
+        <span class="r-icon">🟡</span><span class="r-label">Fair</span>
+      </div>
+      <div class="rating-btn" data-val="Poor" onclick="setRating('infield','Poor',this)">
+        <span class="r-icon">🔴</span><span class="r-label">Poor</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUIRED PHOTO POSITIONS -->
+  <div class="card">
+    <div class="card-label">Required Photos — Take one from each position</div>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:14px;">Stand at each spot, face the field, and take a wide shot before any close-ups of problem areas.</p>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">1</span>
+        <div>
+          <div class="photo-step-title">Home Plate — Full Infield</div>
+          <div class="photo-step-dir">Stand behind home plate, face the pitcher's mound. Capture the entire infield in one wide shot.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-home-full-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('home-full', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-home-full-preview"></div>
+    </div>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">2</span>
+        <div>
+          <div class="photo-step-title">Home Plate — First Base Line</div>
+          <div class="photo-step-dir">Stand behind home plate, angle toward first base. Show the full first base line and base path.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-home-first-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('home-first', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-home-first-preview"></div>
+    </div>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">3</span>
+        <div>
+          <div class="photo-step-title">Home Plate — Third Base Line</div>
+          <div class="photo-step-dir">Stand behind home plate, angle toward third base. Show the full third base line and base path.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-home-third-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('home-third', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-home-third-preview"></div>
+    </div>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">4</span>
+        <div>
+          <div class="photo-step-title">Mound — Close-Up</div>
+          <div class="photo-step-dir">Stand at the mound. Get a close-up of the landing zone, rubber, and any worn or damaged areas.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-mound-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('mound', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-mound-preview"></div>
+    </div>
+
+    <div class="photo-step" style="border-bottom:none;padding-bottom:0;">
+      <div class="photo-step-header">
+        <span class="photo-step-num" style="background:var(--mid);">+</span>
+        <div>
+          <div class="photo-step-title">Additional Problem Areas</div>
+          <div class="photo-step-dir">Any ruts, lips, rocks, holes, or damage worth documenting.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-infield-extra-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('infield-extra', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+        <div class="upload-sub">Optional</div>
+      </div>
+      <div class="photo-preview-row" id="photo-infield-extra-preview"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">Notes <span style="font-weight:400;color:var(--mid)">(optional)</span></label>
+    <textarea id="infield-notes" placeholder="Describe any issues, safety concerns, or maintenance needed..."></textarea>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-primary" onclick="goTo(2)">NEXT: OUTFIELD →</button>
+    <button class="btn-secondary" onclick="goTo(0)">← Back</button>
+  </div>
+</div>
+
+<!-- ===================== SCREEN 2: OUTFIELD ===================== -->
+<div class="screen" id="screen-2">
+  <div class="step-badge">
+    <span class="icon">2</span> OUTFIELD / GRASS
+  </div>
+  <div class="screen-title">Outfield Condition</div>
+  <div class="screen-sub">Walk the outfield and take a photo from each position. Capture the full grass area and fence line from each spot.</div>
+
+  <div class="card">
+    <label class="field-label">Overall Outfield Condition</label>
+    <div class="rating-group" id="outfield-rating">
+      <div class="rating-btn" data-val="Good" onclick="setRating('outfield','Good',this)">
+        <span class="r-icon">🟢</span><span class="r-label">Good</span>
+      </div>
+      <div class="rating-btn" data-val="Fair" onclick="setRating('outfield','Fair',this)">
+        <span class="r-icon">🟡</span><span class="r-label">Fair</span>
+      </div>
+      <div class="rating-btn" data-val="Poor" onclick="setRating('outfield','Poor',this)">
+        <span class="r-icon">🔴</span><span class="r-label">Poor</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Required Photos — Take one from each position</div>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:14px;">Stand at each spot, face the infield, and take a wide shot before any close-ups of problem areas.</p>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">1</span>
+        <div>
+          <div class="photo-step-title">Left Field Line</div>
+          <div class="photo-step-dir">Stand at the left field fence, face the infield. Capture the full outfield from the fence back toward home.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-lf-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('lf', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-lf-preview"></div>
+    </div>
+
+    <div class="photo-step">
+      <div class="photo-step-header">
+        <span class="photo-step-num">2</span>
+        <div>
+          <div class="photo-step-title">Right Field Line</div>
+          <div class="photo-step-dir">Stand at the right field fence, face the infield. Capture the full outfield from the fence back toward home.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-rf-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('rf', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+      </div>
+      <div class="photo-preview-row" id="photo-rf-preview"></div>
+    </div>
+
+    <div class="photo-step" style="border-bottom:none;padding-bottom:0;">
+      <div class="photo-step-header">
+        <span class="photo-step-num" style="background:var(--mid);">+</span>
+        <div>
+          <div class="photo-step-title">Additional Problem Areas</div>
+          <div class="photo-step-dir">Bare patches, standing water, fence damage, or anything else worth documenting.</div>
+        </div>
+      </div>
+      <div class="photo-upload-zone" id="photo-outfield-extra-zone">
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handleNamedPhoto('outfield-extra', this)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to photograph</div>
+        <div class="upload-sub">Optional</div>
+      </div>
+      <div class="photo-preview-row" id="photo-outfield-extra-preview"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">Gopher Holes</label>
+    <p style="font-size:12px;color:var(--mid);margin-bottom:10px;">Did you spot any gopher holes or mounding in the outfield?</p>
+    <div class="rating-group" id="gopher-rating" style="grid-template-columns:1fr 1fr;">
+      <div class="rating-btn" data-val="No" onclick="setGopher('No',this)">
+        <span class="r-icon">✅</span><span class="r-label">No holes</span>
+      </div>
+      <div class="rating-btn" data-val="Yes" onclick="setGopher('Yes',this)">
+        <span class="r-icon">⚠️</span><span class="r-label">Yes — found holes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field-label">Notes <span style="font-weight:400;color:var(--mid)">(optional)</span></label>
+    <textarea id="outfield-notes" placeholder="Describe any issues, hazards, or maintenance needed..."></textarea>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-primary" onclick="goToSummary()">REVIEW & SUBMIT →</button>
+    <button class="btn-secondary" onclick="goTo(1)">← Back</button>
+  </div>
+</div>
+
+<!-- ===================== SCREEN 3: SUMMARY + SUBMIT ===================== -->
+<div class="screen" id="screen-3">
+  <div class="screen-title">Review & Submit</div>
+  <div class="screen-sub">Confirm everything looks correct, then send your report.</div>
+
+  <div class="card" id="summary-content"></div>
+
+  <div class="info-box">
+    <strong>📧 How submission works</strong>
+    Tapping the button below opens your email app with the full report pre-written. Just attach your photos and hit Send.
+  </div>
+
+  <button class="btn-clay" onclick="openEmail()">
+    📧 OPEN EMAIL TO SUBMIT →
+  </button>
+
+  <button class="btn-secondary" onclick="goTo(2)" style="margin-top:10px;">← Edit Outfield</button>
+  <button class="btn-secondary" onclick="startNew()" style="margin-top:8px;">Survey Another Field</button>
+</div>
+
+<!-- ===================== JS ===================== -->
+<script>
+const FIELDS = [
+  { name: "Buckingham - North",  type: "Softball", map: "https://maps.app.goo.gl/n9mC56msouoHpkLD6" },
+  { name: "Buckingham - South",  type: "Softball", map: "https://maps.app.goo.gl/V8b37MsmvNYMmhFV8" },
+  { name: "Elk Meadow - North",  type: "Baseball", map: "https://maps.app.goo.gl/YL8tSbGHwj3epdVB8" },
+  { name: "Elk Meadow - South",  type: "Baseball", map: "https://maps.app.goo.gl/hRhYqtpMUJSDq6AN6" },
+  { name: "Jewell - North",      type: "Softball", map: "https://maps.app.goo.gl/ywT7LxA8N2mSe6Qe9" },
+  { name: "Jewell - South",      type: "Baseball", map: "https://maps.app.goo.gl/8VJ3nKTGvL7BWmNi8" },
+  { name: "Marshall",            type: "Baseball", map: "https://maps.app.goo.gl/M3WoCWSP17ph3jwE8" },
+  { name: "Pine Ridge - East",   type: "Baseball", map: "https://maps.app.goo.gl/D8ewaaJ3pHyAzg1i9" },
+  { name: "Pine Ridge - West",   type: "Baseball", map: "https://maps.app.goo.gl/XT6pbf7znLvdY5kW9" },
+  { name: "Silver Rail - North", type: "Baseball", map: "https://maps.app.goo.gl/dcRYoQWU7UCVAwgp7" },
+  { name: "Silver Rail - South", type: "Baseball", map: "https://maps.app.goo.gl/hXDo5K2wmdGDYrBv6" },
+];
+
+const LEAGUE_EMAIL = "bobby.evers@bendsouthll.org";
+
+let state = {
+  volunteer: '',
+  date: '',
+  field: '',
+  fieldMap: '',
+  basePath: '',
+  gopherHoles: '',
+  infield: { rating: '', notes: '', photos: {} },
+  outfield: { rating: '', notes: '', photos: {} }
+};
+
+const TOTAL_SCREENS = 3;
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('survey-date').value = today;
+
+  // Build field chips
+  const list = document.getElementById('field-list');
+  FIELDS.forEach(f => {
+    const chip = document.createElement('div');
+    chip.className = 'field-chip';
+    const typeColor = f.type === 'Softball' ? '#7B3FA0' : '#1B4D2E';
+    chip.innerHTML = `
+      <div class="field-chip-name">${f.name}</div>
+      <div class="field-chip-meta">
+        <span class="field-type-badge" style="background:${typeColor}">${f.type}</span>
+        <a class="field-map-link" href="${f.map}" target="_blank" onclick="event.stopPropagation()">📍 Map</a>
+      </div>
+    `;
+    chip.onclick = () => selectField(f.name, chip);
+    list.appendChild(chip);
+  });
+
+  updateProgress(0);
+});
+
+function selectField(name, el) {
+  document.querySelectorAll('.field-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.field = name;
+  const fieldObj = FIELDS.find(f => f.name === name);
+  state.fieldMap = fieldObj ? fieldObj.map : '';
+}
+
+function setRating(area, val, el) {
+  const group = document.getElementById(`${area}-rating`);
+  group.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state[area].rating = val;
+}
+
+function setBasePath(val, el) {
+  document.querySelectorAll('#basepath-rating .rating-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.basePath = val;
+}
+
+function setGopher(val, el) {
+  document.querySelectorAll('#gopher-rating .rating-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.gopherHoles = val;
+}
+
+function handleNamedPhoto(key, input) {
+  const files = Array.from(input.files);
+  // Determine area
+  const area = ['home-full','home-first','home-third','mound','infield-extra'].includes(key) ? 'infield' : 'outfield';
+  state[area].photos[key] = files.length;
+
+  const preview = document.getElementById(`photo-${key}-preview`);
+  const zone = document.getElementById(`photo-${key}-zone`);
+  if (!preview || !zone) return;
+  preview.innerHTML = '';
+  files.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const img = document.createElement('img');
+    img.src = url; img.className = 'photo-thumb';
+    preview.appendChild(img);
+  });
+  if (files.length > 0) {
+    zone.classList.add('has-photos');
+    zone.querySelector('.upload-text').textContent = `${files.length} photo${files.length > 1 ? 's' : ''} ✓`;
+  }
+}
+
+// legacy shim (not used but keeps any old refs safe)
+function handlePhotos(area, input) {
+  handleNamedPhoto(area, input);
+}
+
+function startSurvey() {
+  state.volunteer = document.getElementById('vol-name').value.trim();
+  state.date = document.getElementById('survey-date').value;
+
+  if (!state.volunteer) { alert('Please enter your name.'); return; }
+  if (!state.field) { alert('Please select a field.'); return; }
+
+  goTo(1);
+}
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${n}`).classList.add('active');
+  window.scrollTo(0, 0);
+  updateProgress(n);
+
+  // Sync notes
+  if (n === 2) {
+    state.infield.notes = document.getElementById('infield-notes').value;
+  }
+}
+
+function goToSummary() {
+  state.outfield.notes = document.getElementById('outfield-notes').value;
+  state.infield.notes = document.getElementById('infield-notes').value;
+
+  buildSummary();
+  goTo(3);
+}
+
+function countPhotos(area) {
+  return Object.values(state[area].photos).reduce((a, b) => a + b, 0);
+}
+
+function photoRowsHtml(area) {
+  const positions = area === 'infield'
+    ? [['home-full','Home Plate — Full Infield'],['home-first','Home Plate — 1st Base Line'],['home-third','Home Plate — 3rd Base Line'],['mound','Mound Close-Up'],['infield-extra','Extra / Problem Areas']]
+    : [['lf','Left Field Line'],['rf','Right Field Line'],['outfield-extra','Extra / Problem Areas']];
+  return positions.map(([key, label]) => {
+    const n = state[area].photos[key] || 0;
+    const icon = n > 0 ? '✅' : '⬜';
+    return `<div class="summary-row"><span>${icon} ${label}</span><span class="summary-val" style="font-size:12px;color:var(--mid)">${n > 0 ? n + ' photo' + (n > 1 ? 's' : '') : 'No photos'}</span></div>`;
+  }).join('');
+}
+
+function buildSummary() {
+  const d = new Date(state.date + 'T12:00:00');
+  const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+
+  function ratingHtml(r) {
+    if (!r) return '<span style="color:#999">Not set</span>';
+    const cls = r === 'Good' ? 'badge-good' : r === 'Fair' ? 'badge-fair' : 'badge-poor';
+    const icon = r === 'Good' ? '🟢' : r === 'Fair' ? '🟡' : '🔴';
+    return `<span class="${cls} summary-val">${icon} ${r}</span>`;
+  }
+
+  const html = `
+    <div class="summary-row"><span>Volunteer</span><span class="summary-val">${state.volunteer}</span></div>
+    <div class="summary-row"><span>Date</span><span class="summary-val">${dateStr}</span></div>
+    <div class="summary-row"><span>Field</span><span class="summary-val">${state.field}${state.fieldMap ? ` <a href="${state.fieldMap}" target="_blank" style="font-size:11px;color:var(--green);margin-left:6px;">📍 Map</a>` : ''}</span></div>
+    <div class="summary-row"><span>Base Paths</span><span class="summary-val">${state.basePath || '<span style="color:#999">Not set</span>'}</span></div>
+    <hr class="divider">
+    <div class="summary-area-title">⚾ Infield / Dirt</div>
+    <div class="summary-row"><span>Condition</span>${ratingHtml(state.infield.rating)}</div>
+    ${photoRowsHtml('infield')}
+    ${state.infield.notes ? `<div class="summary-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><span>Notes</span><span style="font-size:13px;color:var(--mid);line-height:1.5">${state.infield.notes}</span></div>` : ''}
+    <hr class="divider">
+    <div class="summary-area-title">🌿 Outfield / Grass</div>
+    <div class="summary-row"><span>Condition</span>${ratingHtml(state.outfield.rating)}</div>
+    <div class="summary-row"><span>Gopher Holes</span><span class="summary-val" style="color:${state.gopherHoles === 'Yes' ? 'var(--poor)' : state.gopherHoles === 'No' ? 'var(--good)' : '#999'}">${state.gopherHoles === 'Yes' ? '⚠️ Yes — found holes' : state.gopherHoles === 'No' ? '✅ No holes' : 'Not answered'}</span></div>
+    ${photoRowsHtml('outfield')}
+    ${state.outfield.notes ? `<div class="summary-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><span>Notes</span><span style="font-size:13px;color:var(--mid);line-height:1.5">${state.outfield.notes}</span></div>` : ''}
+  `;
+
+  document.getElementById('summary-content').innerHTML = html;
+  buildEmailLink();
+}
+
+let currentMailto = '#';
+
+function buildEmailLink() {
+  const subject = `Field Survey — ${state.field} — ${state.date}`;
+
+  const body =
+`Field: ${state.field}
+Date: ${state.date}
+Volunteer: ${state.volunteer}
+
+INFIELD
+Base Paths: ${state.basePath || 'Not recorded'}
+Condition: ${state.infield.rating || 'Not rated'}
+Photos: ${countPhotos('infield')}
+Notes: ${state.infield.notes || 'None'}
+
+OUTFIELD
+Condition: ${state.outfield.rating || 'Not rated'}
+Gopher Holes: ${state.gopherHoles || 'Not answered'}
+Photos: ${countPhotos('outfield')}
+Notes: ${state.outfield.notes || 'None'}
+
+** Attach all photos before sending **`;
+
+  currentMailto = `mailto:${LEAGUE_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function openEmail() {
+  if (currentMailto === '#') { alert('Please complete the survey first.'); return; }
+  window.location.href = currentMailto;
+}
+
+function updateProgress(screen) {
+  const pct = screen === 0 ? 0 : Math.round((screen / TOTAL_SCREENS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  const labels = ['Start your survey', 'Step 1 of 3 — Infield', 'Step 2 of 3 — Outfield', 'Step 3 of 3 — Review'];
+  document.getElementById('progressLabel').textContent = labels[screen] || '';
+}
+
+function startNew() {
+  if (!confirm('Start a survey for a different field? Your current data will be cleared.')) return;
+  state = {
+    volunteer: state.volunteer,
+    date: state.date,
+    field: '',
+    fieldMap: '',
+    basePath: '',
+    gopherHoles: '',
+    infield: { rating: '', notes: '', photos: {} },
+    outfield: { rating: '', notes: '', photos: {} }
+  };
+  document.querySelectorAll('.field-chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('infield-notes').value = '';
+  document.getElementById('outfield-notes').value = '';
+  // Reset all photo zones
+  document.querySelectorAll('.photo-upload-zone').forEach(z => {
+    z.classList.remove('has-photos');
+    const txt = z.querySelector('.upload-text');
+    if (txt) txt.textContent = 'Tap to photograph';
+  });
+  document.querySelectorAll('.photo-preview-row').forEach(p => p.innerHTML = '');
+  goTo(0);
+}
+</script>
+</body>
+</html>
+
+apps-fileview.texmex_20260219.00_p1
+field-survey.html
+Displaying field-survey.html.
